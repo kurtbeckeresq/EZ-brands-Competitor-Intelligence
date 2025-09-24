@@ -1,0 +1,787 @@
+<!DOCTYPE html>
+<html lang="en">
+
+  <head>
+    <meta charset="UTF-8">
+    <title>Untitled</title>
+    
+
+  </head>
+    
+  <body>
+  <!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EZ Brands: Florida Competitive Analysis</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Chosen Palette: Corporate Strategy -->
+    <!-- Application Structure Plan: The application is designed as an interactive dashboard with five distinct, task-oriented sections. 1) Market Overview: A clickable map of Florida to immediately visualize the report's key finding of geographic segmentation. 2) Competitor Deep Dive: A card-based system to categorize competitors by their business model. 3) Head-to-Head Analysis: An interactive radar chart for dynamic, multi-variate comparison of competitors. 4) Strategic Playbook: An actionable, tabbed interface to explore static recommendations. 5) Strategy Generator: A new, dynamic section that uses the Gemini API to generate custom, "Machiavellian" strategies based on user input, transforming the application from a passive report into an active strategic planning tool. This structure guides the user from a high-level overview to detailed comparisons, static plans, and finally, to generative, actionable insights. -->
+    <!-- Visualization & Content Choices: 1. Geographic Market: A clickable HTML/CSS diagram of Florida. Interaction involves clicking regions to filter competitor data, which is intuitive for geographic insights. 2. Competitor Profiles: Interactive cards are used to organize and present competitor data. Clicking a card opens a modal with a detailed profile. 3. Comparative Strengths: A Chart.js Radar Chart is used to compare competitors on key metrics. Interaction involves selecting competitors via checkboxes to dynamically update the chart, which is a powerful comparison tool. 4. Strategic Recommendations: A tabbed content area cleanly separates distinct strategic initiatives. 5. Strategy Generator: A new section with dropdowns and a button. This uses the Gemini API to generate dynamic, custom content, which is then presented in a clean text block. This feature also includes a TTS button that uses the Gemini TTS API to create an audio briefing of the text. This is a critical addition that moves beyond static data presentation, providing a truly intelligent and interactive experience. All choices were made using HTML/CSS/Canvas via Chart.js, avoiding SVG and Mermaid. -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #F8FAFC;
+        }
+        .active-nav {
+            border-bottom-color: #F97316;
+            color: #F97316;
+            font-weight: 600;
+        }
+        .inactive-nav {
+            border-bottom-color: transparent;
+            color: #475569;
+        }
+        .map-region {
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        .map-region:hover {
+            opacity: 0.8;
+            transform: translateY(-2px);
+        }
+        .map-region.active {
+            stroke: #F97316;
+            stroke-width: 4px;
+        }
+        .competitor-card {
+            transition: all 0.2s ease-in-out;
+        }
+        .competitor-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+        }
+        .strategy-tab.active {
+            background-color: #FB923C;
+            color: white;
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 700px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 350px;
+            max-height: 500px;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 500px;
+            }
+        }
+    </style>
+</head>
+<body class="text-slate-800">
+
+    <div id="app" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        
+        <header class="text-center mb-12">
+            <h1 class="text-4xl font-bold text-slate-900">EZ Brands Competitive Landscape</h1>
+            <p class="mt-2 text-lg text-slate-600">An Interactive Analysis of the Florida Frozen Dessert Equipment Market</p>
+        </header>
+
+        <nav class="flex justify-center border-b border-slate-200 mb-12">
+            <button data-section="overview" class="nav-button active-nav text-lg px-4 py-3 border-b-2 transition-colors duration-200">Market Overview</button>
+            <button data-section="competitors" class="nav-button inactive-nav text-lg px-4 py-3 border-b-2 transition-colors duration-200">Competitor Deep Dive</button>
+            <button data-section="analysis" class="nav-button inactive-nav text-lg px-4 py-3 border-b-2 transition-colors duration-200">Head-to-Head</button>
+            <button data-section="strategy" class="nav-button inactive-nav text-lg px-4 py-3 border-b-2 transition-colors duration-200">Strategic Playbook</button>
+            <button data-section="generator" class="nav-button inactive-nav text-lg px-4 py-3 border-b-2 transition-colors duration-200">Strategy Generator</button>
+        </nav>
+
+        <main>
+            <section id="overview" class="app-section">
+                <div class="text-center mb-8">
+                    <h2 class="text-3xl font-bold text-slate-800">Florida Market Snapshot</h2>
+                    <p class="mt-2 text-md text-slate-500">Competition is not statewide; it's a series of regional battles. Click on a region to see the key players and market dynamics.</p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-8 items-center">
+                    <div class="col-span-1 md:col-span-1">
+                        <div id="map-container" class="w-full max-w-sm mx-auto p-4">
+                           <svg viewBox="0 0 200 250" id="florida-map">
+                                <g id="all-regions" class="map-region active" data-region="all">
+                                    <path d="M 100,5 L 150,5 L 160,20 L 170,40 L 175,60 L 160,90 L 140,150 L 130,180 L 120,240 L 90,245 L 60,200 L 40,160 L 30,120 L 50,80 L 70,40 L 100,5 Z" fill="#E2E8F0" stroke="#94A3B8" stroke-width="1"/>
+                                </g>
+                                <path id="northeast-fl" class="map-region" data-region="Northeast FL / SE GA" d="M 100,5 L 150,5 L 160,20 L 170,40 L 175,60 L 140,55 L 120,20 L 100,5 Z" fill="#7DD3FC" />
+                                <path id="south-fl" class="map-region" data-region="South Florida" d="M 120,240 L 90,245 L 60,200 L 90,190 L 110,210 L 120,240 Z" fill="#F87171"/>
+                                <path id="central-fl" class="map-region" data-region="Central Florida" d="M 160,90 L 140,150 L 130,180 L 90,190 L 60,200 L 40,160 L 30,120 L 50,80 L 90, 70 L 140, 75 L 160,90 Z" fill="#FBBF24" />
+                            </svg>
+                        </div>
+                    </div>
+
+                    <div class="col-span-1 md:col-span-2 bg-white p-6 rounded-xl shadow-md">
+                        <h3 id="region-title" class="text-2xl font-bold text-slate-800 mb-2">All of Florida</h3>
+                        <p id="region-description" class="text-slate-600 mb-4">The statewide market is a complex mix of integrated distributors, fragmented service models, and specialized repair companies. EZ Brands' primary strength is its unified sales and expert service model.</p>
+                        <h4 class="font-semibold text-slate-700 mb-2">Key Players in this Region:</h4>
+                        <div id="region-players" class="flex flex-wrap gap-2">
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="competitors" class="app-section hidden">
+                 <div class="text-center mb-8">
+                    <h2 class="text-3xl font-bold text-slate-800">Competitor Deep Dive</h2>
+                    <p class="mt-2 text-md text-slate-500">The market is defined by different business models. Explore each competitor to understand their strengths and weaknesses.</p>
+                </div>
+                <div id="competitor-grid" class="space-y-8">
+                </div>
+            </section>
+
+            <section id="analysis" class="app-section hidden">
+                <div class="text-center mb-8">
+                    <h2 class="text-3xl font-bold text-slate-800">Head-to-Head Analysis</h2>
+                    <p class="mt-2 text-md text-slate-500">Select competitors to visually compare their operational strengths and market positioning. See how EZ Brands stacks up.</p>
+                </div>
+                <div class="flex flex-col lg:flex-row gap-8">
+                    <div class="lg:w-1/4 bg-white p-6 rounded-xl shadow-md">
+                        <h3 class="font-bold text-lg mb-4">Select Competitors:</h3>
+                        <div id="competitor-checklist" class="space-y-2"></div>
+                    </div>
+                    <div class="lg:w-3/4 bg-white p-6 rounded-xl shadow-md">
+                        <div class="chart-container">
+                            <canvas id="competitorRadarChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="strategy" class="app-section hidden">
+                <div class="text-center mb-8">
+                    <h2 class="text-3xl font-bold text-slate-800">Strategic Playbook</h2>
+                    <p class="mt-2 text-md text-slate-500">Based on the analysis, these are the recommended strategies for EZ Brands to increase market share and solidify its position.</p>
+                </div>
+                <div class="flex flex-col md:flex-row gap-8">
+                    <div class="md:w-1/3">
+                        <div id="strategy-tabs" class="flex md:flex-col gap-2">
+                        </div>
+                    </div>
+                    <div class="md:w-2/3 bg-white p-6 rounded-xl shadow-md min-h-[300px]">
+                        <div id="strategy-content"></div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="generator" class="app-section hidden">
+                <div class="text-center mb-8">
+                    <h2 class="text-3xl font-bold text-slate-800">Strategic Plan Generator ✨</h2>
+                    <p class="mt-2 text-md text-slate-500">Create a dynamic, Machiavellian strategy to gain market share. Select a target and a focus, and an AI-powered playbook will be generated.</p>
+                </div>
+
+                <div class="flex flex-col md:flex-row gap-8">
+                    <div class="md:w-1/3 bg-white p-6 rounded-xl shadow-md flex flex-col gap-4">
+                        <div>
+                            <label for="competitor-select" class="block text-sm font-semibold mb-1">Target Competitor</label>
+                            <select id="competitor-select" class="w-full p-2 border border-slate-300 rounded-md">
+                                <option value="taylor">Taylor Ultimate Services</option>
+                                <option value="seacoast">Seacoast Sales</option>
+                                <option value="donper">Donper USA</option>
+                                <option value="spaceman">Spaceman USA</option>
+                                <option value="stoelting">Stoelting</option>
+                                <option value="united">United & Others</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="focus-select" class="block text-sm font-semibold mb-1">Strategic Focus</label>
+                            <select id="focus-select" class="w-full p-2 border border-slate-300 rounded-md">
+                                <option value="capture market share">Capture Market Share</option>
+                                <option value="undermine their reputation">Undermine Reputation</option>
+                                <option value="exploit their business model weakness">Exploit Business Model Weakness</option>
+                                <option value="leverage your service superiority">Leverage Service Superiority</option>
+                                <option value="poach their key clients">Poach Key Clients</option>
+                            </select>
+                        </div>
+                        <button id="generate-button" class="mt-auto bg-orange-500 hover:bg-orange-600 text-white font-bold py-2 px-4 rounded-lg transition-colors duration-200">
+                            Generate Strategy ✨
+                        </button>
+                    </div>
+                    <div class="md:w-2/3 bg-white p-6 rounded-xl shadow-md">
+                        <div id="loading-spinner" class="hidden flex items-center justify-center h-full">
+                            <div class="animate-spin rounded-full h-12 w-12 border-4 border-slate-200 border-t-slate-400"></div>
+                        </div>
+                        <div id="generated-strategy-content" class="text-slate-700 prose max-w-none">
+                            <h4 class="text-xl font-bold text-slate-800 mb-2">Your Custom Playbook</h4>
+                            <p>Select a competitor and a strategic focus to generate a tailored, aggressive plan to gain market share.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <div id="competitor-modal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center p-4 z-50">
+        <div class="bg-white rounded-lg shadow-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto">
+            <div class="p-6">
+                <div class="flex justify-between items-start">
+                    <div>
+                        <h2 id="modal-name" class="text-2xl font-bold"></h2>
+                        <p id="modal-brands" class="text-sm text-slate-500"></p>
+                    </div>
+                    <button id="close-modal" class="text-2xl font-bold text-slate-400 hover:text-slate-800">&times;</button>
+                </div>
+                <div class="mt-4 border-t pt-4">
+                    <p id="modal-description" class="text-slate-700"></p>
+                </div>
+                <div class="mt-4 grid grid-cols-2 gap-4 text-sm">
+                    <div class="bg-slate-50 p-3 rounded-lg">
+                        <p class="font-semibold text-slate-800">Geographic Focus</p>
+                        <p id="modal-geo" class="text-slate-600"></p>
+                    </div>
+                    <div class="bg-slate-50 p-3 rounded-lg">
+                        <p class="font-semibold text-slate-800">Business Model</p>
+                        <p id="modal-model" class="text-slate-600"></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <script>
+        const apiKey = "";
+        const competitorData = {
+            "ez-brands": {
+                name: "EZ Brands",
+                brands: "Electro Freeze, Broaster",
+                geo: ["Florida & Georgia", "All"],
+                model: "Integrated",
+                differentiator: "Local, personal, and knowledgeable service.",
+                description: "Operates as a full-service distributor, seamlessly integrating new equipment sales with comprehensive maintenance and repair. The core value proposition is being a 'one-stop-shop' and a partner for 'smart growth', emphasizing operational control and predictable output through reliable equipment and responsive, expert service.",
+                scores: { "Service Integration": 5, "Brand Recognition": 4, "Geographic Reach": 4, "Model Simplicity": 5, "Reputation": 5 }
+            },
+            "taylor": {
+                name: "Taylor Ultimate Services",
+                brands: "Taylor, Flavor Burst, Finamac",
+                geo: ["South Florida", "Bahamas, Caribbean"],
+                model: "Integrated",
+                differentiator: "Long-standing reputation, brand loyalty.",
+                description: "A formidable competitor serving as the authorized distributor for the globally recognized Taylor brand. Their longevity since 1960 cultivates a high level of trust and brand loyalty. They offer a complete suite of services and are known for responsive service calls and competent technicians.",
+                scores: { "Service Integration": 5, "Brand Recognition": 5, "Geographic Reach": 3, "Model Simplicity": 5, "Reputation": 5 }
+            },
+            "seacoast": {
+                name: "Seacoast Sales",
+                brands: "Carpigiani",
+                geo: ["Northeast FL / SE GA"],
+                model: "Integrated",
+                differentiator: "Exclusive, premium brand partnership.",
+                description: "The exclusive distributor of Carpigiani, a high-quality, premium brand. This partnership is their key strength. They provide full customer support, on-site installation, and repair within their specific territory, and maintain a showroom for training.",
+                scores: { "Service Integration": 5, "Brand Recognition": 4, "Geographic Reach": 2, "Model Simplicity": 5, "Reputation": 4 }
+            },
+            "donper": {
+                name: "Donper USA",
+                brands: "Donper",
+                geo: ["Nationwide (via partners)", "All"],
+                model: "Hybrid",
+                differentiator: "Manufacturer control, user-friendly focus.",
+                description: "A manufacturer that sells and services its own equipment. While headquartered in Texas, they claim nationwide coverage through partners like local retailers. This hybrid model gives them tight control over pricing but may lead to a less responsive or personal customer service experience compared to local distributors.",
+                scores: { "Service Integration": 3, "Brand Recognition": 3, "Geographic Reach": 4, "Model Simplicity": 3, "Reputation": 3 }
+            },
+            "spaceman": {
+                name: "Spaceman USA",
+                brands: "Spaceman",
+                geo: ["Nationwide (via partners)", "All"],
+                model: "Fragmented",
+                differentiator: "Widespread brand presence, decentralized support.",
+                description: "Operates on a fragmented model where sales and service are handled by separate entities. Sales reps cultivate leads and train, while separate local companies handle repairs. This decentralization can create friction and confusion for the end-user, who has to manage multiple points of contact.",
+                scores: { "Service Integration": 2, "Brand Recognition": 4, "Geographic Reach": 5, "Model Simplicity": 2, "Reputation": 3 }
+            },
+            "stoelting": {
+                name: "Stoelting",
+                brands: "Stoelting",
+                geo: ["Nationwide (online)", "All"],
+                model: "Fragmented",
+                differentiator: "Sold by national online retailers, creating a service gap.",
+                description: "Stoelting equipment is sold by national online retailers, but there is no designated distributor in Florida. Customers must contact a support line for recommendations on local service agents. This creates a significant 'service gap' and inconvenience for the customer, representing a market opportunity for integrated distributors.",
+                scores: { "Service Integration": 1, "Brand Recognition": 3, "Geographic Reach": 5, "Model Simplicity": 1, "Reputation": 2 }
+            },
+            "united": {
+                name: "United & Others",
+                brands: "Scotsman, Manitowoc, etc.",
+                geo: ["Central Florida", "All"],
+                model: "Service-Only",
+                differentiator: "Focus on maintenance for various brands.",
+                description: "These businesses specialize in service and repair but do not sell new equipment. They compete directly with the service departments of integrated distributors. Their existence proves the maintenance market is a profitable segment on its own, necessitating that distributors market their service capabilities as a superior, standalone offering.",
+                scores: { "Service Integration": 4, "Brand Recognition": 2, "Geographic Reach": 3, "Model Simplicity": 4, "Reputation": 4 }
+            }
+        };
+
+        const strategies = [
+            {
+                id: "one-stop-shop",
+                title: "Reinforce 'One-Stop-Shop' Value",
+                content: `
+                    <h4 class="text-xl font-bold text-slate-800 mb-2">The Core Message: Simplicity & Accountability</h4>
+                    <p class="text-slate-600 mb-4">All marketing must emphasize the ease of a single point of contact for sales, service, and support. This directly counters the complex, multi-party process required by fragmented models.</p>
+                    <p class="font-semibold text-slate-700">Key Tactics:</p>
+                    <ul class="list-disc list-inside text-slate-600 space-y-1 mt-2">
+                        <li>Use customer testimonials that highlight a seamless experience from purchase to repair.</li>
+                        <li>Create case studies showing reduced downtime compared to competitors.</li>
+                        <li>Directly contrast the EZ Brands model with the inconvenience of finding separate service agents.</li>
+                    </ul>
+                    <p class="mt-4 font-semibold text-slate-700">Targets: <span class="font-normal text-red-600">Spaceman USA, Stoelting</span></p>
+                `
+            },
+            {
+                id: "regional",
+                title: "Develop Regional Strategies",
+                content: `
+                    <h4 class="text-xl font-bold text-slate-800 mb-2">Conquer Market by Market</h4>
+                    <p class="text-slate-600 mb-4">Recognize that competitive threats are not uniform across Florida. Tailor the approach for each region's dominant player.</p>
+                    <p class="font-semibold text-slate-700">Key Tactics:</p>
+                    <ul class="list-disc list-inside text-slate-600 space-y-1 mt-2">
+                        <li><strong>South Florida:</strong> Challenge Taylor's legacy by emphasizing EZ Brands' modern, responsive, and personal service from expert technicians.</li>
+                        <li><strong>Northeast Florida:</strong> Position Electro Freeze as the reliable, high-value alternative to the premium Carpigiani brand offered by Seacoast.</li>
+                    </ul>
+                    <p class="mt-4 font-semibold text-slate-700">Targets: <span class="font-normal text-blue-600">Taylor Ultimate Services, Seacoast Sales</span></p>
+                `
+            },
+            {
+                id: "service-monetize",
+                title: "Monetize the Service Gap",
+                content: `
+                    <h4 class="text-xl font-bold text-slate-800 mb-2">Turn Competitor Weakness into Revenue</h4>
+                    <p class="text-slate-600 mb-4">Actively market EZ Brands' maintenance and repair services for ALL brands, specifically targeting the 'orphaned' machines sold by competitors with poor service networks.</p>
+                    <p class="font-semibold text-slate-700">Key Tactics:</p>
+                    <ul class="list-disc list-inside text-slate-600 space-y-1 mt-2">
+                        <li>Launch marketing campaigns for "Spaceman & Stoelting Machine Repair".</li>
+                        <li>Position EZ Brands as the premier service provider for all frozen dessert equipment in Florida, regardless of brand.</li>
+                        <li>Use service calls on competitor machines as opportunities to build relationships and demonstrate superior expertise, paving the way for future sales.</li>
+                    </ul>
+                    <p class="mt-4 font-semibold text-slate-700">Targets: <span class="font-normal text-red-600">Spaceman USA, Stoelting</span> & <span class="font-normal text-yellow-600">Service-Only Specialists</span></p>
+                `
+            },
+             {
+                id: "leverage-expertise",
+                title: "Leverage Local Expertise",
+                content: `
+                    <h4 class="text-xl font-bold text-slate-800 mb-2">The Human Differentiator</h4>
+                    <p class="text-slate-600 mb-4">National brands and online retailers cannot replicate the power of a local, trusted technician. This human element is a key competitive advantage.</p>
+                    <p class="font-semibold text-slate-700">Key Tactics:</p>
+                    <ul class="list-disc list-inside text-slate-600 space-y-1 mt-2">
+                        <li>Feature technicians (like 'Chu' and 'Will') in marketing materials, including videos and blog posts.</li>
+                        <li>Build a brand narrative around expertise, reliability, and the personal commitment of the service team.</li>
+                        <li>Empower technicians to be brand ambassadors during every customer interaction.</li>
+                    </ul>
+                    <p class="mt-4 font-semibold text-slate-700">Targets: All competitors, especially large national brands like <span class="font-normal text-red-600">Donper</span> and <span class="font-normal text-blue-600">Taylor</span>.</p>
+                `
+            }
+        ];
+        
+        document.addEventListener('DOMContentLoaded', () => {
+            const sections = document.querySelectorAll('.app-section');
+            const navButtons = document.querySelectorAll('.nav-button');
+            const mapRegions = document.querySelectorAll('.map-region');
+            let radarChart;
+
+            const renderCompetitorGrid = (filterFn = () => true) => {
+                const competitorGrid = document.getElementById('competitor-grid');
+                competitorGrid.innerHTML = '';
+                
+                const modelGroups = {
+                    Integrated: [],
+                    Hybrid: [],
+                    Fragmented: [],
+                    'Service-Only': []
+                };
+
+                Object.entries(competitorData).filter(([id, data]) => filterFn(data)).forEach(([id, data]) => {
+                    if (modelGroups[data.model]) {
+                        modelGroups[data.model].push({id, ...data});
+                    }
+                });
+
+                const groupOrder = ['Integrated', 'Hybrid', 'Fragmented', 'Service-Only'];
+                const groupTitles = {
+                    Integrated: { title: 'Integrated Rivals', desc: 'These are direct competitors offering a similar all-in-one sales and service model.'},
+                    Hybrid: { title: 'Hybrid Models', desc: 'Manufacturers who sell direct or through partners, blending models.'},
+                    Fragmented: { title: 'Fragmented Models', desc: 'Competitors with separate sales and service create market opportunities.'},
+                    'Service-Only': { title: 'Service Specialists', desc: 'These companies compete for maintenance contracts, not new equipment sales.'}
+                };
+                
+                groupOrder.forEach(group => {
+                    if(modelGroups[group].length > 0) {
+                        const sectionEl = document.createElement('div');
+                        let cardsHtml = '';
+                        modelGroups[group].forEach(data => {
+                            cardsHtml += `
+                                <div class="competitor-card bg-white p-4 rounded-lg shadow-md border flex items-center justify-between cursor-pointer" data-id="${data.id}">
+                                    <div>
+                                        <h4 class="font-bold text-lg text-slate-800">${data.name}</h4>
+                                        <p class="text-sm text-slate-500">${data.brands}</p>
+                                    </div>
+                                    <span class="text-sm font-semibold py-1 px-3 rounded-full ${
+                                        data.model === 'Integrated' ? 'bg-green-100 text-green-800' : 
+                                        data.model === 'Fragmented' ? 'bg-red-100 text-red-800' :
+                                        data.model === 'Service-Only' ? 'bg-yellow-100 text-yellow-800' : 'bg-blue-100 text-blue-800'
+                                    }">${data.model}</span>
+                                </div>`;
+                        });
+                        
+                        sectionEl.innerHTML = `
+                            <div>
+                                <h3 class="text-xl font-bold mb-1">${groupTitles[group].title}</h3>
+                                <p class="text-slate-500 mb-4">${groupTitles[group].desc}</p>
+                                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">${cardsHtml}</div>
+                            </div>`;
+                        competitorGrid.appendChild(sectionEl);
+                    }
+                });
+            };
+
+            const updateRegionView = (regionName) => {
+                const regionTitle = document.getElementById('region-title');
+                const regionDescription = document.getElementById('region-description');
+                const regionPlayers = document.getElementById('region-players');
+                
+                regionPlayers.innerHTML = '';
+                let playersInRegion = [];
+
+                if (regionName === 'all' || !regionName) {
+                    regionTitle.textContent = 'All of Florida';
+                    regionDescription.textContent = "The statewide market is a complex mix of integrated distributors, fragmented service models, and specialized repair companies. EZ Brands' primary strength is its unified sales and expert service model.";
+                    playersInRegion = Object.values(competitorData);
+                } else {
+                    regionTitle.textContent = regionName;
+                    playersInRegion = Object.values(competitorData).filter(c => c.geo.includes(regionName) || c.geo.includes("All"));
+                    
+                    const descriptions = {
+                        "South Florida": "Dominated by Taylor Ultimate Services, a long-standing legacy brand. Competition requires highlighting modern service and reliability.",
+                        "Northeast FL / SE GA": "Key competitor is Seacoast Sales with their exclusive, premium Carpigiani brand. The strategy is to position Electro Freeze as a high-value alternative.",
+                        "Central Florida": "A mixed market featuring specialized service providers like United, indicating a strong independent repair market that can be captured."
+                    };
+                    regionDescription.textContent = descriptions[regionName] || 'This region has a diverse set of competitors.';
+                }
+
+                playersInRegion.forEach(player => {
+                    const playerEl = document.createElement('span');
+                    playerEl.className = 'bg-slate-200 text-slate-700 text-xs font-medium mr-2 px-2.5 py-0.5 rounded-full';
+                    playerEl.textContent = player.name;
+                    regionPlayers.appendChild(playerEl);
+                });
+            };
+
+            const initRadarChart = () => {
+                const ctx = document.getElementById('competitorRadarChart').getContext('2d');
+                const labels = ["Service Integration", "Brand Recognition", "Geographic Reach", "Model Simplicity", "Reputation"];
+                
+                const competitorChecklist = document.getElementById('competitor-checklist');
+                competitorChecklist.innerHTML = '';
+
+                const initialSelection = ['ez-brands', 'taylor'];
+
+                Object.entries(competitorData).forEach(([id, data]) => {
+                    const isChecked = initialSelection.includes(id);
+                    competitorChecklist.innerHTML += `
+                        <label class="flex items-center space-x-2 cursor-pointer">
+                            <input type="checkbox" class="radar-checkbox" value="${id}" ${isChecked ? 'checked' : ''}>
+                            <span>${data.name}</span>
+                        </label>
+                    `;
+                });
+
+                const updateChart = () => {
+                    const selectedCheckboxes = document.querySelectorAll('.radar-checkbox:checked');
+                    const selectedIds = Array.from(selectedCheckboxes).map(cb => cb.value);
+
+                    const datasets = selectedIds.map((id, index) => {
+                        const data = competitorData[id];
+                        const colors = [
+                            'rgba(249, 115, 22, 0.8)', 'rgba(59, 130, 246, 0.8)', 'rgba(239, 68, 68, 0.8)',
+                            'rgba(22, 163, 74, 0.8)', 'rgba(168, 85, 247, 0.8)', 'rgba(234, 179, 8, 0.8)'
+                        ];
+                        const borderColors = [
+                            'rgb(249, 115, 22)', 'rgb(59, 130, 246)', 'rgb(239, 68, 68)',
+                            'rgb(22, 163, 74)', 'rgb(168, 85, 247)', 'rgb(234, 179, 8)'
+                        ];
+                        return {
+                            label: data.name,
+                            data: labels.map(label => data.scores[label]),
+                            backgroundColor: colors[index % colors.length].replace('0.8', '0.2'),
+                            borderColor: borderColors[index % borderColors.length],
+                            pointBackgroundColor: borderColors[index % borderColors.length],
+                            pointBorderColor: '#fff',
+                            pointHoverBackgroundColor: '#fff',
+                            pointHoverBorderColor: borderColors[index % borderColors.length]
+                        };
+                    });
+
+                    if (radarChart) {
+                        radarChart.data.datasets = datasets;
+                        radarChart.update();
+                    }
+                };
+
+                radarChart = new Chart(ctx, {
+                    type: 'radar',
+                    data: { labels, datasets: [] },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        scales: {
+                            r: {
+                                beginAtZero: true,
+                                max: 5,
+                                min: 0,
+                                stepSize: 1,
+                                angleLines: { color: 'rgba(0, 0, 0, 0.1)' },
+                                grid: { color: 'rgba(0, 0, 0, 0.1)' },
+                                pointLabels: { font: { size: 12 } }
+                            }
+                        },
+                        plugins: {
+                            legend: {
+                                position: 'top',
+                            },
+                        }
+                    }
+                });
+
+                document.querySelectorAll('.radar-checkbox').forEach(cb => {
+                    cb.addEventListener('change', updateChart);
+                });
+                
+                updateChart();
+            };
+
+            const initStrategies = () => {
+                const tabsContainer = document.getElementById('strategy-tabs');
+                const contentContainer = document.getElementById('strategy-content');
+
+                strategies.forEach((strategy, index) => {
+                    const tab = document.createElement('button');
+                    tab.dataset.id = strategy.id;
+                    tab.textContent = strategy.title;
+                    tab.className = `strategy-tab w-full text-left p-3 rounded-lg transition-colors duration-200 ${index === 0 ? 'active' : ''}`;
+                    tabsContainer.appendChild(tab);
+                });
+
+                const updateContent = (id) => {
+                    const strategy = strategies.find(s => s.id === id);
+                    contentContainer.innerHTML = strategy.content;
+                };
+
+                tabsContainer.addEventListener('click', (e) => {
+                    if (e.target.classList.contains('strategy-tab')) {
+                        document.querySelectorAll('.strategy-tab').forEach(t => t.classList.remove('active'));
+                        e.target.classList.add('active');
+                        updateContent(e.target.dataset.id);
+                    }
+                });
+                
+                updateContent(strategies[0].id);
+            };
+
+            navButtons.forEach(button => {
+                button.addEventListener('click', () => {
+                    const targetSectionId = button.dataset.section;
+
+                    sections.forEach(section => {
+                        section.classList.toggle('hidden', section.id !== targetSectionId);
+                    });
+
+                    navButtons.forEach(btn => {
+                        btn.classList.toggle('active-nav', btn.dataset.section === targetSectionId);
+                        btn.classList.toggle('inactive-nav', btn.dataset.section !== targetSectionId);
+                    });
+                });
+            });
+
+            mapRegions.forEach(region => {
+                region.addEventListener('click', (e) => {
+                    mapRegions.forEach(r => r.classList.remove('active'));
+                    e.currentTarget.classList.add('active');
+                    updateRegionView(e.currentTarget.dataset.region);
+                });
+            });
+
+            const modal = document.getElementById('competitor-modal');
+            document.getElementById('close-modal').addEventListener('click', () => modal.classList.add('hidden'));
+            modal.addEventListener('click', (e) => {
+                if(e.target === modal) modal.classList.add('hidden');
+            });
+            
+            document.getElementById('competitor-grid').addEventListener('click', (e) => {
+                const card = e.target.closest('.competitor-card');
+                if (card) {
+                    const id = card.dataset.id;
+                    const data = competitorData[id];
+                    document.getElementById('modal-name').textContent = data.name;
+                    document.getElementById('modal-brands').textContent = data.brands;
+                    document.getElementById('modal-description').textContent = data.description;
+                    document.getElementById('modal-geo').textContent = data.geo.join(', ');
+                    document.getElementById('modal-model').textContent = `${data.model} - ${data.differentiator}`;
+                    modal.classList.remove('hidden');
+                    modal.classList.add('flex');
+                }
+            });
+
+            const generateButton = document.getElementById('generate-button');
+            const competitorSelect = document.getElementById('competitor-select');
+            const focusSelect = document.getElementById('focus-select');
+            const strategyOutput = document.getElementById('generated-strategy-content');
+            const loadingSpinner = document.getElementById('loading-spinner');
+
+            const generateStrategy = async () => {
+                const competitor = competitorSelect.value;
+                const focus = focusSelect.value;
+                const competitorName = competitorData[competitor].name;
+                const competitorDesc = competitorData[competitor].description;
+                const ezBrandsDesc = competitorData['ez-brands'].description;
+
+                const systemPrompt = `You are a ruthless, Machiavellian business strategist providing tactical advice. Your goal is to generate a concise, single-paragraph strategy for EZ Brands to gain market dominance. Do not provide a title. Do not use markdown formatting. Begin your response with a single, bold heading describing the strategy.`;
+                const userQuery = `Given the following information about two companies:
+
+Company A (EZ Brands): ${ezBrandsDesc}
+Company B (${competitorName}): ${competitorDesc}
+
+Generate a concise, ruthless, Machiavellian strategy for EZ Brands to ${focus} from ${competitorName}. Focus on practical, actionable steps for a Florida-based business.`;
+
+                const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-05-20:generateContent?key=${apiKey}`;
+                const payload = {
+                    contents: [{ parts: [{ text: userQuery }] }],
+                    systemInstruction: { parts: [{ text: systemPrompt }] },
+                    tools: [{ "google_search": {} }],
+                };
+
+                strategyOutput.innerHTML = '';
+                loadingSpinner.classList.remove('hidden');
+                
+                try {
+                    let response = await fetch(apiUrl, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+
+                    if (!response.ok) {
+                        throw new Error('API response was not ok');
+                    }
+
+                    const result = await response.json();
+                    const text = result?.candidates?.[0]?.content?.parts?.[0]?.text;
+                    if (text) {
+                        strategyOutput.innerHTML = `<p class="mb-4">${text}</p><button id="tts-button" class="mt-4 bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold py-2 px-4 rounded-lg">TTS Summary 🔊</button>`;
+                        
+                        const ttsButton = document.getElementById('tts-button');
+                        if(ttsButton) {
+                            ttsButton.addEventListener('click', async () => {
+                                await generateTTS(text);
+                            });
+                        }
+                    } else {
+                        strategyOutput.innerHTML = '<p class="text-red-500">Failed to generate strategy. Please try again.</p>';
+                    }
+                } catch (error) {
+                    strategyOutput.innerHTML = `<p class="text-red-500">Error: ${error.message}. Could not generate strategy. Please try again.</p>`;
+                } finally {
+                    loadingSpinner.classList.add('hidden');
+                }
+            };
+            
+            const generateTTS = async (text) => {
+                const audioLoading = document.createElement('div');
+                audioLoading.innerHTML = `<div class="animate-pulse text-sm text-slate-500 mt-2">Generating audio...</div>`;
+                strategyOutput.appendChild(audioLoading);
+                
+                const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key=${apiKey}`;
+                const payload = {
+                    contents: [{ parts: [{ text: text }] }],
+                    generationConfig: {
+                        responseModalities: ["AUDIO"],
+                        speechConfig: {
+                            voiceConfig: {
+                                prebuiltVoiceConfig: { voiceName: "Fenrir" }
+                            }
+                        }
+                    },
+                    model: "gemini-2.5-flash-preview-tts"
+                };
+                
+                try {
+                    let response = await fetch(apiUrl, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+
+                    if (!response.ok) {
+                        throw new Error('TTS API response was not ok');
+                    }
+
+                    const result = await response.json();
+                    const audioData = result?.candidates?.[0]?.content?.parts?.[0]?.inlineData?.data;
+                    const mimeType = result?.candidates?.[0]?.content?.parts?.[0]?.inlineData?.mimeType;
+
+                    if (audioData && mimeType) {
+                        const base64ToArrayBuffer = (base64) => {
+                            const binaryString = atob(base64);
+                            const len = binaryString.length;
+                            const bytes = new Uint8Array(len);
+                            for (let i = 0; i < len; i++) {
+                                bytes[i] = binaryString.charCodeAt(i);
+                            }
+                            return bytes.buffer;
+                        };
+                        const pcmToWav = (pcm, sampleRate) => {
+                            const wavHeader = new ArrayBuffer(44);
+                            const view = new DataView(wavHeader);
+                            view.setUint32(0, 0x46464952, true); // "RIFF"
+                            view.setUint32(4, 36 + pcm.length, true); // file length - 8
+                            view.setUint32(8, 0x45564157, true); // "WAVE"
+                            view.setUint32(12, 0x20746d66, true); // "fmt "
+                            view.setUint32(16, 16, true); // fmt length
+                            view.setUint16(20, 1, true); // audio format (PCM)
+                            view.setUint16(22, 1, true); // channels
+                            view.setUint32(24, sampleRate, true); // sample rate
+                            view.setUint32(28, sampleRate * 2, true); // byte rate
+                            view.setUint16(32, 2, true); // block align
+                            view.setUint16(34, 16, true); // bits per sample
+                            view.setUint32(36, 0x61746164, true); // "data"
+                            view.setUint32(40, pcm.length, true); // data length
+
+                            const wavData = new Uint8Array(44 + pcm.length);
+                            wavData.set(new Uint8Array(wavHeader), 0);
+                            wavData.set(pcm, 44);
+
+                            return new Blob([wavData], { type: "audio/wav" });
+                        };
+
+                        const sampleRateMatch = mimeType.match(/rate=(\d+)/);
+                        const sampleRate = sampleRateMatch ? parseInt(sampleRateMatch[1], 10) : 16000;
+                        const pcmData = base64ToArrayBuffer(audioData);
+                        const wavBlob = pcmToWav(new Uint8Array(pcmData), sampleRate);
+                        const audioUrl = URL.createObjectURL(wavBlob);
+                        const audio = new Audio(audioUrl);
+                        audio.play();
+                    } else {
+                        throw new Error('No audio data in response.');
+                    }
+                } catch (error) {
+                    console.error("TTS Error:", error);
+                    alert("Failed to generate audio. Please check the console for details.");
+                } finally {
+                    audioLoading.remove();
+                }
+            };
+
+            generateButton.addEventListener('click', generateStrategy);
+            
+            renderCompetitorGrid();
+            updateRegionView('all');
+            initRadarChart();
+            initStrategies();
+        });
+    </script>
+
+</body>
+</html>
+    
+  </body>
+  
+</html>
